@@ -2284,6 +2284,12 @@ def run(status_only: bool) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
+    # 定时触发时随机延迟 0-6 分钟，避免每天同一时刻签到；手动触发不延迟。
+    # workflow 超时为 8 分钟，延迟上限需留出脚本运行时间。
+    if os.environ.get("GITHUB_EVENT_NAME") == "schedule":
+        delay = random.randint(0, 360)
+        print(f"随机延迟 {delay} 秒后开始", flush=True)
+        time.sleep(delay)
     parser = argparse.ArgumentParser(description="WorkBuddy 云端每日签到")
     parser.add_argument(
         "--status",
