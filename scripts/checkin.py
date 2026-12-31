@@ -9,6 +9,7 @@ import hashlib
 import json
 import math
 import os
+import random
 import sys
 import time
 import urllib.error
@@ -52,7 +53,23 @@ CHAT_READ_LIMIT = 8192
 ACTIVITY_CHAT_MODELS = ("deepseek-v4-flash", "hunyuan-chat")
 # 一条没有正文的埋点会把当天记成 2 分，网页活跃地图显示「轻轻路过」。
 PASSBY_SCORE = 2
-ACTIVITY_PROMPT = "你好，请只用一句话回答我。"
+ACTIVITY_PROMPTS = (
+    "你好，请只用一句话回答我。",
+    "今天杭州天气怎么样？一句话告诉我就行。",
+    "用一句话解释什么是闭包。",
+    "推荐一首适合工作时听的歌，一句话说明理由。",
+    "Vue 3 和 React 最大的区别是什么？一句话。",
+    "讲一个冷笑话，越短越好。",
+    "用一句话总结《三体》。",
+    "帮我想一个晚饭吃什么，一句话推荐。",
+    "TypeScript 的 any 和 unknown 有什么区别？一句话。",
+    "用一句话夸夸早起的人。",
+    "什么是事件循环？一句话讲清。",
+    "推荐一个周末放松的小活动，一句话。",
+    "用一句话解释什么是 MCP。",
+    "今天适合写代码吗？一句话回答并说明理由。",
+)
+ACTIVITY_PROMPT = random.choice(ACTIVITY_PROMPTS)
 ACTIVITY_MAX_TOKENS = 64
 CHAT_COMPLETION_PATH = "/v2/chat/completions"
 WEB_USER_AGENT = (
@@ -971,7 +988,7 @@ def activity_models() -> list[str]:
     chosen = _env("WORKBUDDY_CHAT_MODEL")
     if chosen:
         return [chosen]
-    return list(ACTIVITY_CHAT_MODELS)
+    return random.sample(ACTIVITY_CHAT_MODELS, len(ACTIVITY_CHAT_MODELS))
 
 
 def web_conversation_headers(creds: dict[str, str], origin: str) -> dict[str, str]:
